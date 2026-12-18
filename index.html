@@ -1076,7 +1076,8 @@ $('btn-reset-level').onclick = () => {
     renderItems();
 };
 
-// Tính điểm thang 10 THUẦN TÚY (KHÔNG trừ điểm khi kéo sai)
+const PENALTY_PER_WRONG = 0.5; // Đổi thành 1 nếu muốn trừ nặng tay hơn
+
 function calculateScore(lvl) {
     const cfg = LEVELS[lvl];
     const totalAnswers = cfg.answers.size;
@@ -1090,14 +1091,18 @@ function calculateScore(lvl) {
         else wrongInBin++;
     });
 
-    const rawScore = (correctInBin / totalAnswers) * 10;
+    const netCorrect = Math.max(0, correctInBin - wrongInBin * PENALTY_PER_WRONG);
+    const rawScore = (netCorrect / totalAnswers) * 10;
+    const clampedScore = Math.max(0, Math.min(10, rawScore));
+
     return {
-        score: Math.round(rawScore * 100) / 100,
+        score: Math.round(clampedScore * 100) / 100,
         correctInBin,
         wrongInBin,
         totalAnswers
     };
 }
+
 
 function renderBinResult(lvl, stats, listId, badgeId) {
     const cfg = LEVELS[lvl];
