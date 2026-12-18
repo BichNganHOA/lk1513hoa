@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Phân loại Chất dẻo &amp; Polymer - Phòng Thi Đấu Hóa Học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap');
+
+        :root {
+            --bg-grad: linear-gradient(135deg, #f0f4ff 0%, #e8f5f1 100%);
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+
+            --blue-600: #2563eb;
+            --blue-700: #1d4ed8;
+            --blue-50: #eff6ff;
+            --blue-100: #dbeafe;
+            --blue-300: #93c5fd;
+            --blue-900: #1e3a8a;
+
+            --green-600: #059669;
+            --green-700: #047857;
+            --green-50: #ecfdf5;
+            --green-100: #d1fae5;
+            --green-300: #6ee7b7;
+            --green-900: #064e3b;
+
+            --ok-bg: #dcfce7;
+            --ok-border: #22c55e;
+            --ok-text: #14532d;
+
+            --err-bg: #fee2e2;
+            --err-border: #ef4444;
+            --err-text: #7f1d1d;
+
+            --miss-bg: #ffedd5;
+            --miss-border: #f97316;
+            --miss-text: #7c2d12;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            color: var(--text-main);
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .game-board-bg {
+            background: var(--bg-grad);
+        }
+
+        /* Tabs chuyển màn */
+        .tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 13px 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .tab-btn.active-1 {
+            background: var(--blue-600);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
+        }
+
+        .tab-btn.active-2 {
+            background: var(--green-600);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.26);
+        }
+
+        /* Vùng kéo thả */
+        .zone-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            border: 2px dashed var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .zone-card.bin-zone.theme-1 {
+            background: linear-gradient(180deg, var(--blue-50) 0%, #ffffff 100%);
+            border-color: var(--blue-300);
+        }
+
+        .zone-card.bin-zone.theme-2 {
+            background: linear-gradient(180deg, var(--green-50) 0%, #ffffff 100%);
+            border-color: var(--green-300);
+        }
+
+        .zone-card.drag-over {
+            transform: scale(1.01);
+            border-style: solid;
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.16);
+        }
+
+        .zone-card.bank-zone.drag-over {
+            border-color: #64748b;
+            background: #f8fafc;
+        }
+
+        .zone-card.bin-zone.theme-1.drag-over {
+            border-color: var(--blue-600);
+            background: var(--blue-100);
+        }
+
+        .zone-card.bin-zone.theme-2.drag-over {
+            border-color: var(--green-600);
+            background: var(--green-100);
+        }
+
+        /* Thẻ chất */
+        .substance-card {
+            user-select: none;
+            -webkit-user-select: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-main);
+        }
+
+        .substance-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+        }
+
+        .substance-card:active {
+            cursor: grabbing;
+            transform: scale(0.96);
+        }
+
+        .substance-card.dragging {
+            opacity: 0.45;
+        }
+
+        .substance-card.in-bin-1 {
+            background: var(--blue-600);
+            border-color: var(--blue-700);
+            color: #ffffff;
+        }
+
+        .substance-card.in-bin-2 {
+            background: var(--green-600);
+            border-color: var(--green-700);
+            color: #ffffff;
+        }
+
+        .empty-hint {
+            width: 100%;
+            text-align: center;
+            padding: 32px 16px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            font-weight: 600;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.65);
+        }
+
+        /* Chip kết quả */
+        .res-chip {
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 1.5px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .res-chip.ok {
+            background: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+        }
+
+        .res-chip.miss {
+            background: var(--miss-bg);
+            border-color: var(--miss-border);
+            color: var(--miss-text);
+        }
+
+        .res-chip.err {
+            background: var(--err-bg);
+            border-color: var(--err-border);
+            color: var(--err-text);
+        }
+
+        .res-chip small {
+            font-weight: 500;
+            opacity: 0.88;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- =========================================================================
+         MÀN HÌNH 1: CỔNG ĐĂNG NHẬP HỌC SINH (view-student-gate)
+         ========================================================================= -->
+    <div id="view-student-gate" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4 sm:p-6">
+        <div class="max-w-5xl w-full mx-auto flex justify-between items-center gap-2 flex-wrap">
+            <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-emerald-300 border border-white/15">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Firebase Realtime DB: hoa11c2
+            </span>
+            <button type="button" id="btn-switch-teacher" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-slate-300 border border-white/15 hover:bg-white/20 hover:text-white transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Giáo viên</span>
+            </button>
+        </div>
+
+        <div class="w-full max-w-md mx-auto my-auto py-6">
+            <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-emerald-600 px-6 py-6 text-white text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-3 shadow-inner text-2xl">
+                        ⚗️
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">CHẤT DẺO &amp; POLYMER</h1>
+                    <p class="text-xs sm:text-sm text-blue-50 mt-1">Trò chơi phân loại Hóa học tương tác</p>
+                </div>
+
+                <form id="form-student-enter" class="p-6 space-y-4">
+                    <div>
+                        <label for="stu-input-name" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Họ và tên <span class="text-rose-500">*</span></label>
+                        <input type="text" id="stu-input-name" required maxlength="40" placeholder="Nhập họ và tên của bạn..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600 transition">
+                    </div>
+
+                    <div>
+                        <label for="stu-input-class" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Lớp <span class="text-rose-500">*</span></label>
+                        <input type="text" id="stu-input-class" required maxlength="20" placeholder="Ví dụ: 11C2, 12A1..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600 transition">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="stu-input-room" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">Mã phòng <span class="text-rose-500">*</span></label>
+                            <span id="stu-room-locked-badge" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">Đã khóa theo link mời</span>
+                        </div>
+                        <input type="text" id="stu-input-room" required maxlength="12" placeholder="Nhập mã phòng giáo viên cấp..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 text-base font-mono-code font-extrabold uppercase tracking-widest text-blue-700 focus:outline-none focus:border-blue-600 transition">
+                    </div>
+
+                    <p id="stu-gate-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+                    <button type="submit" id="btn-stu-start" class="w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-black bg-gradient-to-r from-blue-600 to-emerald-600 text-white shadow-lg hover:opacity-95 active:scale-[0.99] transition">
+                        VÀO THI ĐẤU
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="h-4"></div>
+    </div>
+
+    <!-- =========================================================================
+         MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN GIÁO VIÊN (view-teacher-dashboard)
+         ========================================================================= -->
+    <div id="view-teacher-dashboard" class="hidden min-h-screen flex-col bg-slate-100">
+        <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black shadow-sm">
+                        ⚗️
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-base sm:text-lg font-extrabold">Bảng Điều Khiển Giáo Viên — Chất dẻo &amp; Polymer</h1>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30">Firebase RTDB</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Lưu phòng vào <code>rooms</code> • Lưu điểm học sinh vào <code>hocsinh</code> (Thang điểm 10)</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" id="btn-teacher-test-play" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition">
+                        Chơi Thử Phòng Này
+                    </button>
+                    <button type="button" id="btn-teacher-to-student" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
+                        Về Màn Hình Học Sinh
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- 1. Tạo phòng thi -->
+                <section class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">1. Tạo Phòng Thi (<code>rooms</code>)</h2>
+                            <p class="text-xs text-slate-500">Trò chơi phân loại gồm 2 phần: Chất dẻo và Polymer</p>
+                        </div>
+                        <span id="tch-room-badge" class="px-3 py-1 rounded-xl font-mono-code text-sm font-black bg-blue-50 text-blue-700 border border-blue-200">------</span>
+                    </div>
+
+                    <div>
+                        <label for="tch-room-title" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Tên phòng / Chủ đề bài tập</label>
+                        <input type="text" id="tch-room-title" value="Phân loại Chất dẻo & Polymer" maxlength="80" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600">
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-700 space-y-1">
+                        <div class="font-extrabold text-slate-900">Cấu trúc bài chơi &amp; tính điểm thang 10:</div>
+                        <div>• Phần <strong>Chất dẻo</strong>: 5 đáp án đúng (PE, PET, PMM, PVC, PS) — mỗi chất đúng được <strong>2.00 điểm</strong>.</div>
+                        <div>• Phần <strong>Polymer</strong>: 12 đáp án đúng — mỗi chất đúng được <strong>10/12 điểm</strong>.</div>
+                        <div>• <strong>Kết quả</strong> = (Điểm Chất dẻo + Điểm Polymer) / 2 (<strong>không trừ điểm</strong> khi kéo sai).</div>
+                    </div>
+
+                    <div class="pt-1 flex flex-wrap items-center gap-2.5">
+                        <button type="button" id="btn-tch-generate-room" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+                            Tạo &amp; Lưu Phòng Lên Firebase
+                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="tch-load-code-input" maxlength="10" placeholder="Mở mã phòng..." class="w-32 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-code font-bold uppercase focus:outline-none focus:border-blue-600">
+                            <button type="button" id="btn-tch-load-code" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200">Xem</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Chia sẻ cho học sinh -->
+                <section class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">2. Chia Sẻ Cho Học Sinh</h2>
+                                <p class="text-xs text-slate-500">Học sinh mở link sẽ tự khóa mã phòng</p>
+                            </div>
+                            <span id="tch-cloud-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Firebase: URL đã cấu hình
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5">
+                            <div id="tch-qr-box" class="w-24 h-24 bg-white p-1.5 rounded-xl border border-emerald-200 shrink-0 flex items-center justify-center text-xs text-slate-400 text-center">Chưa tạo phòng</div>
+                            <div class="space-y-1 min-w-0">
+                                <div class="text-[11px] font-bold text-emerald-800 uppercase">Mã phòng học sinh nhập:</div>
+                                <div id="tch-room-code-display" class="font-mono-code text-2xl font-black text-emerald-700 tracking-wider">------</div>
+                                <div id="tch-room-summary" class="text-xs text-emerald-800 font-medium">Chất dẻo &amp; Polymer • Thang điểm 10</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Link chia sẻ (Tự khóa giao diện Học sinh)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="tch-share-link" readonly value="Tạo phòng để có liên kết" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono-code text-slate-700 focus:outline-none">
+                            <button type="button" id="btn-tch-copy-link" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shrink-0">Sao Chép Link</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button id="btn-tch-copy-code" type="button" class="py-2 rounded-xl bg-slate-100 border text-xs font-bold hover:bg-slate-200">Sao chép mã</button>
+                            <button id="btn-tch-refresh" type="button" class="py-2 rounded-xl bg-slate-100 border text-xs font-bold hover:bg-slate-200">Tải kết quả</button>
+                        </div>
+                        <p id="tch-message" role="status" class="text-xs font-semibold text-slate-600"></p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 3. Kết quả học sinh -->
+            <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="text-base font-extrabold mb-2">3. Kết quả học sinh</h2>
+                <p class="text-xs text-slate-500 mb-3">Điểm được ghi tự động vào <code>hocsinh/{mã_phòng}</code> khi học sinh bấm Nộp bài.</p>
+                <div id="tch-results" class="overflow-x-auto text-sm text-slate-600">Chưa có kết quả.</div>
+            </section>
+
+            <!-- 4. Kết nối Firebase -->
+            <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <h2 class="text-base font-extrabold">4. Kết nối Firebase Realtime Database</h2>
+                <p class="text-xs text-slate-600">Đã cài sẵn địa chỉ Firebase <code>hoa11c2</code>. Bạn có thể thay đổi <b>Realtime Database URL</b> nếu cần dùng dự án khác.</p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="firebase-url" type="url" placeholder="https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <button id="btn-save-firebase" type="button" class="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700">Lưu cấu hình</button>
+                </div>
+                <p id="firebase-status" class="text-xs font-medium text-amber-700">Chưa cấu hình: chỉ lưu phòng trên trình duyệt này.</p>
+            </section>
+        </main>
+    </div>
+
+    <!-- =========================================================================
+         MÀN HÌNH 3: TRÒ CHƠI PHÂN LOẠI CHẤT DẺO & POLYMER (view-game)
+         ========================================================================= -->
+    <div id="view-game" class="hidden min-h-screen game-board-bg pb-14">
+        <!-- Header cố định trên cùng: chỉ 1 nút Nộp bài duy nhất -->
+        <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+            <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-600 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
+                        ⚗️
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm sm:text-base font-black text-slate-900 truncate">Phân loại Chất dẻo &amp; Polymer</div>
+                        <div id="game-student-info" class="text-xs font-semibold text-slate-500 truncate"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div id="game-timer" class="bg-amber-100 border border-amber-300 text-amber-900 rounded-xl px-3 py-1.5 font-mono-code font-extrabold text-sm">00:00</div>
+                    <button type="button" id="btn-reset-level" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+                        ↺ Làm lại màn này
+                    </button>
+                    <button type="button" id="btn-submit-all" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                        ✓ Nộp bài
+                    </button>
+                    <button type="button" id="btn-game-exit" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition">
+                        Thoát
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-5xl mx-auto px-4 pt-6 space-y-5">
+            <!-- Tabs chuyển 2 màn (KHÔNG ghi số lượng chất) -->
+            <nav class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 flex gap-2" aria-label="Chọn màn chơi">
+                <button id="tab-1" class="tab-btn active-1" type="button">
+                    Chất dẻo
+                </button>
+                <button id="tab-2" class="tab-btn" type="button">
+                    Polymer
+                </button>
+            </nav>
+
+            <!-- Khung chứa các chất -->
+            <section id="bank-zone" class="zone-card bank-zone">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl">📦</div>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Khung chứa các chất</h2>
+                            <p class="text-xs text-slate-500">Kéo thả hoặc chạm trực tiếp vào chất để đưa vào sọt</p>
+                        </div>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                        Còn lại: <span id="count-bank">0</span>
+                    </span>
+                </div>
+                <div id="items-bank" class="flex flex-wrap gap-2.5 min-h-[76px] content-start"></div>
+            </section>
+
+            <!-- Sọt duy nhất -->
+            <section id="bin-zone" class="zone-card bin-zone theme-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div id="bin-icon" class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl">🗑️</div>
+                        <div>
+                            <h2 id="bin-title" class="text-base sm:text-lg font-extrabold text-blue-900">Sọt: Chất dẻo</h2>
+                            <p id="bin-desc" class="text-xs text-slate-600">Kéo các chất tạo chất dẻo vào đây (chạm lại để trả về khung chứa)</p>
+                        </div>
+                    </div>
+                    <span id="bin-count-badge" class="text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-blue-100 text-blue-900 border border-blue-300">
+                        Trong sọt: <span id="count-bin">0</span>
+                    </span>
+                </div>
+                <div id="items-bin" class="flex flex-wrap gap-2.5 min-h-[150px] content-start"></div>
+            </section>
+
+            <!-- Nút chuyển màn ở phía dưới cùng (KHÔNG có nút nộp bài ở dưới cùng) -->
+            <div class="flex justify-center pt-2">
+                <button id="btn-switch-bottom" type="button" class="px-7 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg transition">
+                    Chuyển sang Polymer →
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- =========================================================================
+         MÀN HÌNH 4: TRANG KẾT QUẢ RIÊNG BIỆT (view-result)
+         ========================================================================= -->
+    <div id="view-result" class="hidden min-h-screen game-board-bg flex-col p-4 sm:p-6 pb-14">
+        <div class="max-w-5xl w-full mx-auto space-y-5 my-auto">
+            <!-- Khối điểm tổng kết -->
+            <div class="bg-gradient-to-r from-blue-600 to-emerald-600 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-wrap items-center justify-between gap-5">
+                <div class="space-y-1">
+                    <h1 class="text-2xl sm:text-3xl font-black">🏆 Kết quả tổng hợp</h1>
+                    <p id="result-student-meta" class="text-xs sm:text-sm text-blue-50 font-semibold"></p>
+                    <p id="score-comment" class="text-sm text-white/95 font-medium pt-1"></p>
+                </div>
+
+                <div class="flex items-center gap-5 bg-white/15 border border-white/25 rounded-2xl px-6 py-4 flex-wrap justify-around w-full sm:w-auto">
+                    <div class="text-center min-w-[78px]">
+                        <div class="text-xs text-white/90 font-semibold">Chất dẻo</div>
+                        <div id="res-score-1" class="text-2xl font-black">0.00</div>
+                    </div>
+                    <div class="hidden sm:block w-px h-10 bg-white/30"></div>
+                    <div class="text-center min-w-[78px]">
+                        <div class="text-xs text-white/90 font-semibold">Polymer</div>
+                        <div id="res-score-2" class="text-2xl font-black">0.00</div>
+                    </div>
+                    <div class="hidden sm:block w-px h-10 bg-white/30"></div>
+                    <div class="text-center min-w-[78px]">
+                        <div class="text-xs text-white/90 font-semibold">Kết quả</div>
+                        <div id="res-score-final" class="text-3xl font-black text-yellow-300">0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chú thích màu -->
+            <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap gap-4 text-xs sm:text-sm font-bold text-slate-700 shadow-sm">
+                <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-green-500"></span> Xanh lá: Kéo đúng</span>
+                <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500"></span> Đỏ: Kéo sai vào sọt</span>
+                <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-orange-500"></span> Cam: Đáp án đúng bị bỏ sót</span>
+            </div>
+
+            <!-- 1. Sọt Chất dẻo -->
+            <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                    <h2 class="text-lg font-extrabold text-blue-900">🗑️ 1. Sọt Chất dẻo</h2>
+                    <span id="badge-res-plastic" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-700"></span>
+                </div>
+                <div id="list-res-plastic" class="flex flex-wrap gap-2.5"></div>
+            </section>
+
+            <!-- 2. Sọt Polymer -->
+            <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                    <h2 class="text-lg font-extrabold text-emerald-900">🗑️ 2. Sọt Polymer</h2>
+                    <span id="badge-res-polymer" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-700"></span>
+                </div>
+                <div id="list-res-polymer" class="flex flex-wrap gap-2.5"></div>
+            </section>
+
+            <!-- Nút điều hướng trang kết quả -->
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button type="button" id="btn-result-replay" class="px-6 py-3 rounded-2xl text-sm font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-md transition">
+                    ↺ Làm lại bài này
+                </button>
+                <button type="button" id="btn-result-home" class="px-6 py-3 rounded-2xl text-sm font-extrabold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 shadow-sm transition">
+                    Về màn hình chính
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const STORE = 'chem-classroom-rooms-v1';
+const DBSTORE = 'chem-classroom-db-url-v1';
+const DEFAULT_FIREBASE_DATABASE_URL = 'https://' + 'hoa11c2-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+// Dữ liệu 2 màn chơi
+const LEVELS = {
+    1: {
+        id: 1,
+        name: 'Chất dẻo',
+        binTitle: 'Sọt: Chất dẻo',
+        binDesc: 'Kéo các chất tạo chất dẻo vào đây (chạm lại để trả về khung chứa)',
+        items: [
+            { id: 'pe', name: 'PE' },
+            { id: 'nylon6', name: 'Nylon-6' },
+            { id: 'chatbeo', name: 'Chất béo' },
+            { id: 'pet', name: 'PET' },
+            { id: 'tonitron', name: 'Tơ nitron' },
+            { id: 'toc', name: 'Tóc' },
+            { id: 'cellulose', name: 'Cellulose' },
+            { id: 'amylose', name: 'Amylose' },
+            { id: 'caosulh', name: 'Cao su lưu hóa' },
+            { id: 'nylon66', name: 'Nylon-6,6' },
+            { id: 'protein', name: 'Protein' },
+            { id: 'totam', name: 'Tơ tằm' },
+            { id: 'bongvai', name: 'Bông vải' },
+            { id: 'pmm', name: 'PMM' },
+            { id: 'pvc', name: 'PVC' },
+            { id: 'saccharose', name: 'Saccharose' },
+            { id: 'ps', name: 'PS' },
+            { id: 'tovisco', name: 'Tơ visco' },
+            { id: 'toaxetat', name: 'Tơ axetat' },
+            { id: 'botngot', name: 'Bột ngọt' }
+        ],
+        answers: new Set(['pe', 'pet', 'pmm', 'pvc', 'ps'])
+    },
+    2: {
+        id: 2,
+        name: 'Polymer',
+        binTitle: 'Sọt: Polymer',
+        binDesc: 'Kéo các chất là Polymer vào đây (chạm lại để trả về khung chứa)',
+        items: [
+            { id: 'pe', name: 'PE' },
+            { id: 'nylon6', name: 'Nylon-6' },
+            { id: 'chatbeo', name: 'Chất béo' },
+            { id: 'pet', name: 'PET' },
+            { id: 'cellulose', name: 'Cellulose' },
+            { id: 'amylose', name: 'Amylose' },
+            { id: 'caosulh', name: 'Cao su lưu hóa' },
+            { id: 'protein', name: 'Protein' },
+            { id: 'totam', name: 'Tơ tằm' },
+            { id: 'bongvai', name: 'Bông vải' },
+            { id: 'pvc', name: 'PVC' },
+            { id: 'saccharose', name: 'Saccharose' },
+            { id: 'ps', name: 'PS' },
+            { id: 'tovisco', name: 'Tơ visco' },
+            { id: 'botngot', name: 'Bột ngọt' }
+        ],
+        answers: new Set([
+            'pe', 'nylon6', 'pet', 'cellulose', 'amylose', 'caosulh',
+            'protein', 'totam', 'bongvai', 'pvc', 'ps', 'tovisco'
+        ])
+    }
+};
+
+let roomCode = '';
+let game = null;
+let timer = null;
+let draggedItemId = null;
+
+const locked = Boolean(new URL(location.href).searchParams.get('room'));
+const codeFromLink = new URL(location.href).searchParams.get('room');
+
+function validDbUrl(value) {
+    try {
+        const u = new URL(value);
+        return u.protocol === 'https:' && !u.username && !u.password &&
+            (/\.firebasedatabase\.app$/.test(u.hostname) || /\.firebaseio\.com$/.test(u.hostname)) &&
+            (u.pathname === '/' || u.pathname === '') && !u.search && !u.hash;
+    } catch {
+        return false;
+    }
+}
+
+const incomingDb = new URL(location.href).searchParams.get('db') || '';
+const defaultDb = DEFAULT_FIREBASE_DATABASE_URL.trim().replace(/\/$/, '');
+const savedDb = (localStorage.getItem(DBSTORE) || '').replace(/\/$/, '');
+let dbUrl = [incomingDb.replace(/\/$/, ''), defaultDb, savedDb].find(validDbUrl) || '';
+if (dbUrl) localStorage.setItem(DBSTORE, dbUrl);
+
+function safeCode(v) {
+    return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+}
+
+function rooms() {
+    try {
+        return JSON.parse(localStorage.getItem(STORE) || '{}');
+    } catch {
+        return {};
+    }
+}
+
+function saveLocal(code, value) {
+    const all = rooms();
+    all[code] = value;
+    localStorage.setItem(STORE, JSON.stringify(all));
+}
+
+function message(id, text, isError = false) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('text-rose-600', isError);
+}
+
+function view(name) {
+    for (const id of ['view-student-gate', 'view-teacher-dashboard', 'view-game', 'view-result']) {
+        $(id).classList.add('hidden');
+        $(id).classList.remove('flex');
+    }
+    $(name).classList.remove('hidden');
+    if (name === 'view-teacher-dashboard' || name === 'view-result') {
+        $(name).classList.add('flex');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateDbStatus() {
+    const enabled = Boolean(dbUrl);
+    $('db-status-badge').textContent = enabled ? 'Firebase: đã cấu hình URL (hoa11c2)' : 'Chế độ cục bộ • Chưa kết nối Firebase';
+    $('tch-cloud-pill').textContent = enabled ? 'Firebase: URL đã cấu hình' : 'Chỉ lưu trên thiết bị này';
+    $('firebase-status').textContent = enabled
+        ? 'Đã lưu URL: ' + dbUrl + ' — dữ liệu đồng bộ khi quyền truy cập Firebase cho phép.'
+        : 'Chưa cấu hình: phòng chỉ hoạt động trên trình duyệt này.';
+    $('firebase-url').value = dbUrl;
+}
+
+async function requestDb(path, method = 'GET', data) {
+    if (!dbUrl) throw new Error('Chưa cấu hình Firebase Realtime Database URL.');
+    const u = new URL(dbUrl + '/');
+    if (!/^https:\/\//.test(dbUrl) || (!u.hostname.endsWith('.firebasedatabase.app') && !u.hostname.endsWith('.firebaseio.com'))) {
+        throw new Error('URL không phải Firebase Realtime Database hợp lệ.');
+    }
+    const response = await fetch(dbUrl + '/' + path + '.json', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: data === undefined ? undefined : JSON.stringify(data),
+        cache: 'no-store'
+    });
+    if (!response.ok) {
+        throw new Error('Firebase HTTP ' + response.status + '; kiểm tra URL, quyền truy cập và quy tắc bảo mật.');
+    }
+    return response.json();
+}
+
+async function getRoom(code) {
+    if (dbUrl) return await requestDb('rooms/' + code);
+    return rooms()[code] || null;
+}
+
+async function putRoom(code, room) {
+    if (dbUrl) await requestDb('rooms/' + code, 'PUT', room);
+    else saveLocal(code, room);
+}
+
+const randomCode = () => Array.from(
+    crypto.getRandomValues(new Uint8Array(6)),
+    n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]
+).join('');
+
+function shareLink(code) {
+    const url = new URL(location.href);
+    url.searchParams.set('room', code);
+    if (dbUrl) url.searchParams.set('db', dbUrl);
+    else url.searchParams.delete('db');
+    url.hash = '';
+    return url.toString();
+}
+
+function displayRoom(room) {
+    roomCode = room.code;
+    $('tch-room-badge').textContent = room.code;
+    $('tch-room-code-display').textContent = room.code;
+    $('tch-room-title').value = room.title || 'Phân loại Chất dẻo & Polymer';
+    $('tch-room-summary').textContent = 'Chất dẻo & Polymer • Thang điểm 10';
+    $('tch-share-link').value = shareLink(room.code);
+    $('tch-qr-box').replaceChildren();
+    const img = document.createElement('img');
+    img.alt = 'QR liên kết phòng';
+    img.width = 88;
+    img.height = 88;
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=176x176&data=' + encodeURIComponent(shareLink(room.code));
+    img.onerror = () => { $('tch-qr-box').textContent = 'Không tải được QR'; };
+    $('tch-qr-box').append(img);
+}
+
+async function loadResults() {
+    if (!roomCode) {
+        $('tch-results').textContent = 'Hãy tạo hoặc mở phòng trước.';
+        return;
+    }
+    try {
+        const scores = dbUrl ? await requestDb('hocsinh/' + roomCode) : ((rooms()[roomCode] || {}).scores || {});
+        const entries = Object.values(scores || {}).sort((a, b) => (b.finalScore ?? b.score10 ?? 0) - (a.finalScore ?? a.score10 ?? 0) || (a.elapsed ?? 0) - (b.elapsed ?? 0));
+        if (!entries.length) {
+            $('tch-results').textContent = 'Chưa có kết quả.';
+            return;
+        }
+        const table = document.createElement('table');
+        table.className = 'min-w-full text-left border-collapse';
+        const trHead = document.createElement('tr');
+        for (const label of ['Học sinh', 'Lớp', 'Điểm Chất dẻo', 'Điểm Polymer', 'Kết quả (thang 10)', 'Thời gian (giây)', 'Nộp lúc']) {
+            const th = document.createElement('th');
+            th.className = 'border-b p-2.5 font-extrabold text-slate-700 bg-slate-50';
+            th.textContent = label;
+            trHead.append(th);
+        }
+        table.append(trHead);
+        for (const item of entries) {
+            const tr = document.createElement('tr');
+            const p1 = item.scorePlastic !== undefined ? Number(item.scorePlastic).toFixed(2) : '-';
+            const p2 = item.scorePolymer !== undefined ? Number(item.scorePolymer).toFixed(2) : '-';
+            const fin = (item.finalScore ?? item.score10 ?? 0);
+            const finStr = Number(fin).toFixed(2) + '/10';
+            for (const val of [item.name, item.className, p1, p2, finStr, item.elapsed ?? 0, new Date(item.submittedAt).toLocaleString('vi-VN')]) {
+                const td = document.createElement('td');
+                td.className = 'border-b p-2.5';
+                td.textContent = val;
+                tr.append(td);
+            }
+            table.append(tr);
+        }
+        $('tch-results').replaceChildren(table);
+    } catch (e) {
+        message('tch-message', 'Không tải được kết quả: ' + e.message, true);
+    }
+}
+
+// =========================================================================
+// SỰ KIỆN BẢNG ĐIỀU KHIỂN GIÁO VIÊN & CỔNG ĐĂNG NHẬP
+// =========================================================================
+$('btn-switch-teacher').onclick = () => {
+    if (locked) {
+        message('stu-gate-error', 'Liên kết dành cho học sinh không mở chức năng giáo viên.', true);
+        $('stu-gate-error').classList.remove('hidden');
+        return;
+    }
+    view('view-teacher-dashboard');
+};
+
+$('btn-teacher-to-student').onclick = () => view('view-student-gate');
+
+$('btn-save-firebase').onclick = () => {
+    const val = $('firebase-url').value.trim().replace(/\/$/, '');
+    if (val && !validDbUrl(val)) {
+        message('firebase-status', 'URL không hợp lệ; cần URL của Firebase Realtime Database.', true);
+        return;
+    }
+    dbUrl = val;
+    localStorage.setItem(DBSTORE, dbUrl);
+    updateDbStatus();
+    if (roomCode) {
+        $('tch-share-link').value = shareLink(roomCode);
+        const qr = $('tch-qr-box').querySelector('img');
+        if (qr) qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=176x176&data=' + encodeURIComponent(shareLink(roomCode));
+    }
+    message('tch-message', 'Đã lưu cấu hình. Link và QR phòng sẽ tự mang theo địa chỉ Firebase.');
+};
+
+$('btn-tch-generate-room').onclick = async () => {
+    const b = $('btn-tch-generate-room');
+    b.disabled = true;
+    message('tch-message', 'Đang tạo phòng...');
+    try {
+        const code = randomCode();
+        const room = {
+            code,
+            gameType: 'chat-deo-polymer',
+            title: $('tch-room-title').value.trim() || 'Phân loại Chất dẻo & Polymer',
+            createdAt: Date.now()
+        };
+        await putRoom(code, room);
+        displayRoom(room);
+        message('tch-message', dbUrl ? 'Đã lưu phòng lên Firebase.' : 'Đã tạo phòng cục bộ.');
+        await loadResults();
+    } catch (e) {
+        message('tch-message', 'Không tạo được phòng: ' + e.message, true);
+    } finally {
+        b.disabled = false;
+    }
+};
+
+$('btn-tch-load-code').onclick = async () => {
+    const code = safeCode($('tch-load-code-input').value);
+    if (!code) {
+        message('tch-message', 'Hãy nhập mã phòng.', true);
+        return;
+    }
+    try {
+        const room = await getRoom(code);
+        if (!room) throw new Error('Không tìm thấy phòng.');
+        displayRoom(room);
+        message('tch-message', 'Đã mở phòng ' + code);
+        await loadResults();
+    } catch (e) {
+        message('tch-message', e.message, true);
+    }
+};
+
+$('btn-tch-refresh').onclick = loadResults;
+
+$('btn-tch-copy-code').onclick = async () => {
+    try {
+        await navigator.clipboard.writeText(roomCode);
+        message('tch-message', 'Đã sao chép mã ' + roomCode);
+    } catch {
+        message('tch-message', 'Mã phòng: ' + roomCode);
+    }
+};
+
+$('btn-tch-copy-link').onclick = async () => {
+    try {
+        await navigator.clipboard.writeText($('tch-share-link').value);
+        message('tch-message', 'Đã sao chép liên kết');
+    } catch {
+        message('tch-message', 'Chọn và sao chép liên kết ở ô phía trên.');
+    }
+};
+
+// =========================================================================
+// LOGIC TRÒ CHƠI PHÂN LOẠI CHẤT DẺO & POLYMER
+// =========================================================================
+function formatClock(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+}
+
+function initPlacements(lvl) {
+    const map = {};
+    LEVELS[lvl].items.forEach(item => {
+        map[item.id] = 'bank';
+    });
+    return map;
+}
+
+function initGameState(room, name, className, teacherDemo = false) {
+    clearInterval(timer);
+    game = {
+        room,
+        name,
+        className,
+        teacherDemo,
+        currentLevel: 1,
+        seconds: 0,
+        submitted: false,
+        placements: {
+            1: initPlacements(1),
+            2: initPlacements(2)
+        }
+    };
+    $('game-student-info').textContent =
+        (teacherDemo ? '[Chơi thử] ' : '') + `${name} • Lớp ${className} • Phòng ${room.code}`;
+    $('game-timer').textContent = '00:00';
+    view('view-game');
+    switchLevel(1, false);
+    startGameClock();
+}
+
+function startGameClock() {
+    clearInterval(timer);
+    timer = setInterval(() => {
+        if (!game || game.submitted) return;
+        game.seconds += 1;
+        $('game-timer').textContent = formatClock(game.seconds);
+    }, 1000);
+}
+
+function switchLevel(lvl, shouldScroll = false) {
+    if (!game) return;
+    game.currentLevel = lvl;
+    const cfg = LEVELS[lvl];
+
+    $('tab-1').className = 'tab-btn' + (lvl === 1 ? ' active-1' : '');
+    $('tab-2').className = 'tab-btn' + (lvl === 2 ? ' active-2' : '');
+
+    const binZone = $('bin-zone');
+    binZone.className = 'zone-card bin-zone theme-' + lvl;
+    $('bin-title').textContent = cfg.binTitle;
+    $('bin-title').className = 'text-base sm:text-lg font-extrabold ' + (lvl === 1 ? 'text-blue-900' : 'text-emerald-900');
+    $('bin-icon').className = 'w-10 h-10 rounded-xl text-white flex items-center justify-center text-xl ' + (lvl === 1 ? 'bg-blue-600' : 'bg-emerald-600');
+    $('bin-count-badge').className = 'text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full border ' +
+        (lvl === 1 ? 'bg-blue-100 text-blue-900 border-blue-300' : 'bg-emerald-100 text-emerald-900 border-emerald-300');
+    $('bin-desc').textContent = cfg.binDesc;
+
+    const bottomBtn = $('btn-switch-bottom');
+    if (lvl === 1) {
+        bottomBtn.textContent = 'Chuyển sang Polymer →';
+        bottomBtn.className = 'px-7 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg transition';
+        bottomBtn.onclick = () => switchLevel(2, true);
+    } else {
+        bottomBtn.textContent = '← Chuyển sang Chất dẻo';
+        bottomBtn.className = 'px-7 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-lg transition';
+        bottomBtn.onclick = () => switchLevel(1, true);
+    }
+
+    renderItems();
+
+    if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+function renderItems() {
+    if (!game) return;
+    const lvl = game.currentLevel;
+    const cfg = LEVELS[lvl];
+    const bankContainer = $('items-bank');
+    const binContainer = $('items-bin');
+
+    bankContainer.innerHTML = '';
+    binContainer.innerHTML = '';
+
+    let bankCount = 0;
+    let binCount = 0;
+
+    cfg.items.forEach(item => {
+        const zone = game.placements[lvl][item.id] === 'bin' ? 'bin' : 'bank';
+        if (zone === 'bin') binCount++;
+        else bankCount++;
+
+        const card = document.createElement('div');
+        card.className = 'substance-card';
+        if (zone === 'bin') {
+            card.classList.add(lvl === 1 ? 'in-bin-1' : 'in-bin-2');
+        }
+        card.draggable = true;
+        card.textContent = item.name;
+
+        card.addEventListener('dragstart', e => {
+            draggedItemId = item.id;
+            card.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', item.id);
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            draggedItemId = null;
+            clearDragStyles();
+        });
+
+        card.addEventListener('click', () => {
+            moveItem(item.id, zone === 'bank' ? 'bin' : 'bank');
+        });
+
+        if (zone === 'bin') binContainer.appendChild(card);
+        else bankContainer.appendChild(card);
+    });
+
+    $('count-bank').textContent = bankCount;
+    $('count-bin').textContent = binCount;
+
+    if (bankCount === 0) {
+        bankContainer.innerHTML = '<div class="empty-hint">Tất cả các chất đã được chuyển vào sọt.</div>';
+    }
+    if (binCount === 0) {
+        binContainer.innerHTML = `<div class="empty-hint">Kéo thả hoặc chạm vào chất ở khung chứa để đưa vào ${cfg.binTitle}.</div>`;
+    }
+}
+
+function moveItem(itemId, targetZone) {
+    if (!game || !itemId) return;
+    const lvl = game.currentLevel;
+    if (game.placements[lvl][itemId] !== targetZone) {
+        game.placements[lvl][itemId] = targetZone;
+        renderItems();
+    }
+}
+
+function clearDragStyles() {
+    $('bank-zone').classList.remove('drag-over');
+    $('bin-zone').classList.remove('drag-over');
+}
+
+function bindDropZone(el, targetZone) {
+    el.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        el.classList.add('drag-over');
+    });
+    el.addEventListener('dragleave', () => {
+        el.classList.remove('drag-over');
+    });
+    el.addEventListener('drop', e => {
+        e.preventDefault();
+        clearDragStyles();
+        const itemId = e.dataTransfer.getData('text/plain') || draggedItemId;
+        if (itemId) moveItem(itemId, targetZone);
+    });
+}
+
+bindDropZone($('bank-zone'), 'bank');
+bindDropZone($('bin-zone'), 'bin');
+
+$('tab-1').onclick = () => switchLevel(1, false);
+$('tab-2').onclick = () => switchLevel(2, false);
+
+$('btn-reset-level').onclick = () => {
+    if (!game) return;
+    game.placements[game.currentLevel] = initPlacements(game.currentLevel);
+    renderItems();
+};
+
+// Tính điểm thang 10 THUẦN TÚY (KHÔNG trừ điểm khi kéo sai)
+function calculateScore(lvl) {
+    const cfg = LEVELS[lvl];
+    const totalAnswers = cfg.answers.size;
+    let correctInBin = 0;
+    let wrongInBin = 0;
+
+    cfg.items.forEach(item => {
+        const inBin = game.placements[lvl][item.id] === 'bin';
+        if (!inBin) return;
+        if (cfg.answers.has(item.id)) correctInBin++;
+        else wrongInBin++;
+    });
+
+    const rawScore = (correctInBin / totalAnswers) * 10;
+    return {
+        score: Math.round(rawScore * 100) / 100,
+        correctInBin,
+        wrongInBin,
+        totalAnswers
+    };
+}
+
+function renderBinResult(lvl, stats, listId, badgeId) {
+    const cfg = LEVELS[lvl];
+    const container = $(listId);
+    container.innerHTML = '';
+
+    cfg.items.forEach(item => {
+        const inBin = game.placements[lvl][item.id] === 'bin';
+        if (inBin && cfg.answers.has(item.id)) {
+            const chip = document.createElement('span');
+            chip.className = 'res-chip ok';
+            chip.innerHTML = `<span>✓ ${item.name}</span><small>(kéo đúng)</small>`;
+            container.appendChild(chip);
+        }
+    });
+
+    cfg.items.forEach(item => {
+        const inBin = game.placements[lvl][item.id] === 'bin';
+        if (inBin && !cfg.answers.has(item.id)) {
+            const chip = document.createElement('span');
+            chip.className = 'res-chip err';
+            chip.innerHTML = `<span>✗ ${item.name}</span><small>(kéo sai)</small>`;
+            container.appendChild(chip);
+        }
+    });
+
+    cfg.items.forEach(item => {
+        const inBin = game.placements[lvl][item.id] === 'bin';
+        if (!inBin && cfg.answers.has(item.id)) {
+            const chip = document.createElement('span');
+            chip.className = 'res-chip miss';
+            chip.innerHTML = `<span>! ${item.name}</span><small>(bỏ sót)</small>`;
+            container.appendChild(chip);
+        }
+    });
+
+    let badgeText = `Đúng: ${stats.correctInBin}/${stats.totalAnswers}`;
+    if (stats.wrongInBin > 0) badgeText += ` · Sai: ${stats.wrongInBin}`;
+    $(badgeId).textContent = badgeText;
+}
+
+// Nộp bài và lưu điểm lên Firebase
+$('btn-submit-all').onclick = async () => {
+    if (!game || game.submitted) return;
+    game.submitted = true;
+    clearInterval(timer);
+
+    const r1 = calculateScore(1);
+    const r2 = calculateScore(2);
+    const finalResult = Math.round(((r1.score + r2.score) / 2) * 100) / 100;
+    const elapsed = game.seconds;
+
+    $('res-score-1').textContent = r1.score.toFixed(2);
+    $('res-score-2').textContent = r2.score.toFixed(2);
+    $('res-score-final').textContent = finalResult.toFixed(2);
+
+    const comment = $('score-comment');
+    if (finalResult === 0) {
+        comment.textContent = 'Bạn chưa phân loại đúng chất nào vào sọt. Hãy xem đáp án bên dưới và bấm Làm lại bài này!';
+    } else if (finalResult >= 8) {
+        comment.textContent = 'Xuất sắc! Bạn nắm rất vững kiến thức về Chất dẻo và Polymer.';
+    } else if (finalResult >= 5) {
+        comment.textContent = 'Khá tốt! Xem lại các chất màu cam (bỏ sót) và màu đỏ (kéo sai) bên dưới nhé.';
+    } else {
+        comment.textContent = 'Cố gắng thêm nhé! Đối chiếu đáp án bên dưới và bấm Làm lại để cải thiện điểm.';
+    }
+
+    renderBinResult(1, r1, 'list-res-plastic', 'badge-res-plastic');
+    renderBinResult(2, r2, 'list-res-polymer', 'badge-res-polymer');
+
+    $('result-student-meta').textContent =
+        `${game.name} • Lớp ${game.className} • Phòng ${game.room.code} • Thời gian: ${elapsed} giây` +
+        (game.teacherDemo ? ' • Chơi thử (không lưu điểm)' : '');
+
+    view('view-result');
+
+    if (!game.teacherDemo) {
+        const entry = {
+            name: game.name,
+            className: game.className,
+            scorePlastic: r1.score,
+            scorePolymer: r2.score,
+            finalScore: finalResult,
+            score10: finalResult,
+            correctPlastic: r1.correctInBin,
+            wrongPlastic: r1.wrongInBin,
+            correctPolymer: r2.correctInBin,
+            wrongPolymer: r2.wrongInBin,
+            elapsed,
+            submittedAt: Date.now()
+        };
+        try {
+            if (dbUrl) {
+                await requestDb('hocsinh/' + game.room.code + '/' + randomCode() + Date.now(), 'PUT', entry);
+            } else {
+                const localRoom = rooms()[game.room.code];
+                if (localRoom) {
+                    localRoom.scores ||= {};
+                    localRoom.scores[randomCode() + Date.now()] = entry;
+                    saveLocal(game.room.code, localRoom);
+                }
+            }
+            $('result-student-meta').textContent += ' • Đã lưu kết quả';
+        } catch (e) {
+            $('result-student-meta').textContent += ' • KHÔNG lưu được kết quả: ' + e.message;
+        }
+    }
+};
+
+// =========================================================================
+// ĐĂNG NHẬP HỌC SINH & ĐIỀU HƯỚNG
+// =========================================================================
+$('form-student-enter').onsubmit = async e => {
+    e.preventDefault();
+    const name = $('stu-input-name').value.trim();
+    const className = $('stu-input-class').value.trim();
+    const code = safeCode($('stu-input-room').value);
+    if (!name || !className || !code) return;
+
+    if (!dbUrl && !rooms()[code]) {
+        $('stu-gate-error').classList.remove('hidden');
+        message('stu-gate-error', 'Máy này chưa có địa chỉ Firebase. Hãy mở link/QR mời từ giáo viên.', true);
+        return;
+    }
+
+    const btn = $('btn-stu-start');
+    btn.disabled = true;
+    message('stu-gate-error', 'Đang tìm phòng...');
+    $('stu-gate-error').classList.remove('hidden');
+    try {
+        const room = await getRoom(code);
+        if (!room || !room.code) {
+            throw new Error('Không tìm thấy phòng hợp lệ. Kiểm tra mã phòng và kết nối Firebase.');
+        }
+        $('stu-gate-error').classList.add('hidden');
+        initGameState(room, name, className, false);
+    } catch (err) {
+        message('stu-gate-error', err.message, true);
+    } finally {
+        btn.disabled = false;
+    }
+};
+
+$('btn-teacher-test-play').onclick = async () => {
+    try {
+        if (!roomCode) throw new Error('Hãy tạo hoặc mở phòng trước.');
+        const room = await getRoom(roomCode);
+        if (!room) throw new Error('Không tìm thấy phòng.');
+        initGameState(room, 'Giáo viên', 'Chơi thử', true);
+    } catch (e) {
+        message('tch-message', e.message, true);
+    }
+};
+
+$('btn-game-exit').onclick = () => {
+    clearInterval(timer);
+    game = null;
+    view('view-student-gate');
+};
+
+$('btn-result-replay').onclick = () => {
+    if (!game) return;
+    initGameState(game.room, game.name, game.className, game.teacherDemo);
+};
+
+$('btn-result-home').onclick = () => {
+    clearInterval(timer);
+    game = null;
+    view('view-student-gate');
+};
+
+// Khởi chạy
+updateDbStatus();
+if (codeFromLink) {
+    $('stu-input-room').value = safeCode(codeFromLink);
+    $('stu-input-room').readOnly = true;
+    $('stu-input-room').classList.add('bg-slate-100');
+    $('stu-room-locked-badge').classList.remove('hidden');
+    $('btn-switch-teacher').classList.add('hidden');
+}
+</script>
+</body>
+</html>
